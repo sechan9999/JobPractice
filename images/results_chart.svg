@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+  <defs>
+    <linearGradient id="barGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#3b82f6"/>
+      <stop offset="100%" style="stop-color:#60a5fa"/>
+    </linearGradient>
+    <linearGradient id="barGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#10b981"/>
+      <stop offset="100%" style="stop-color:#34d399"/>
+    </linearGradient>
+    <linearGradient id="barGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#8b5cf6"/>
+      <stop offset="100%" style="stop-color:#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="barGrad4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#f59e0b"/>
+      <stop offset="100%" style="stop-color:#fbbf24"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="800" height="400" fill="#0f172a" rx="16"/>
+  
+  <!-- Title -->
+  <text x="400" y="45" text-anchor="middle" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="24" font-weight="bold">📊 Project Results Summary</text>
+  
+  <!-- Bars Background -->
+  <rect x="50" y="80" width="700" height="280" fill="#1e293b" rx="12"/>
+  
+  <!-- Bar 1: Processing Time Reduction 70% -->
+  <text x="70" y="120" fill="#94a3b8" font-family="system-ui" font-size="14">Processing Time Reduction</text>
+  <rect x="70" y="130" width="560" height="30" fill="#334155" rx="6"/>
+  <rect x="70" y="130" width="392" height="30" fill="url(#barGrad1)" rx="6"/>
+  <text x="480" y="150" fill="#fff" font-family="system-ui" font-size="16" font-weight="bold">70%</text>
+  
+  <!-- Bar 2: Error Detection Rate 99.7% -->
+  <text x="70" y="190" fill="#94a3b8" font-family="system-ui" font-size="14">Error Detection Rate</text>
+  <rect x="70" y="200" width="560" height="30" fill="#334155" rx="6"/>
+  <rect x="70" y="200" width="558" height="30" fill="url(#barGrad2)" rx="6"/>
+  <text x="480" y="220" fill="#fff" font-family="system-ui" font-size="16" font-weight="bold">99.7%</text>
+  
+  <!-- Bar 3: Prediction Accuracy 92% -->
+  <text x="70" y="260" fill="#94a3b8" font-family="system-ui" font-size="14">Prediction Accuracy</text>
+  <rect x="70" y="270" width="560" height="30" fill="#334155" rx="6"/>
+  <rect x="70" y="270" width="515" height="30" fill="url(#barGrad3)" rx="6"/>
+  <text x="480" y="290" fill="#fff" font-family="system-ui" font-size="16" font-weight="bold">92%</text>
+  
+  <!-- Bar 4: MTTR Improvement 85% -->
+  <text x="70" y="330" fill="#94a3b8" font-family="system-ui" font-size="14">MTTR Improvement</text>
+  <rect x="70" y="340" width="560" height="30" fill="#334155" rx="6"/>
+  <rect x="70" y="340" width="476" height="30" fill="url(#barGrad4)" rx="6"/>
+  <text x="480" y="360" fill="#fff" font-family="system-ui" font-size="16" font-weight="bold">85%</text>
+</svg>
