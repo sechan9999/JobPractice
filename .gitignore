@@ -1,0 +1,14 @@
+# Git ignore
+.DS_Store
+*.log
+node_modules/
+__pycache__/
+*.pyc
+.env
+.env.local
+*.tmp
+.vscode/
+*.swp
+
+# Portfolio cloned folder (already in separate repo)
+portfolio-github/
