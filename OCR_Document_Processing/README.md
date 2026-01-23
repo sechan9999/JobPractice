@@ -7,9 +7,11 @@ OCR(광학 문자 인식)과 LLM을 활용한 문서 처리 학습 자료
 ```
 OCR_Document_Processing/
 ├── README.md                    # 이 파일
-├── L2.ipynb                     # 실습 노트북 (Deeplearning AI 강의)
+├── L2.ipynb                     # Lab 1: Tesseract OCR 기초
+├── L4.ipynb                     # Lab 2: PaddleOCR + Layout Detection
 ├── document_ocr_workflow.py     # 실무 OCR 워크플로우 구현
-└── OCR_SUMMARY.md               # 핵심 개념 요약
+├── OCR_SUMMARY.md               # Tesseract OCR 핵심 요약
+└── PADDLEOCR_SUMMARY.md         # PaddleOCR 핵심 요약
 ```
 
 ## 🎯 학습 목표
