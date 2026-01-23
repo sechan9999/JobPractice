@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sechan's Job Practice & Portfolio</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 90%;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #2d3436;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        p {
+            color: #636e72;
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #dfe6e9;
+            border-radius: 12px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-color: #74b9ff;
+        }
+
+        .icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #b2bec3;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🚀 Job Practice Workspace</h1>
+        <p>Collection of projects, dashboards, and surveys.</p>
+
+        <div class="grid">
+            <a href="grant_survey.html" class="card">
+                <div class="icon">📋</div>
+                <div class="card-title">Grant Accrual Survey</div>
+                <div class="card-desc">Data collection form for accrual validation.</div>
+            </a>
+
+            <a href="portfolio/index.html" class="card">
+                <div class="icon">👨‍💻</div>
+                <div class="card-title">Portfolio</div>
+                <div class="card-desc">Personal portfolio website.</div>
+            </a>
+
+            <a href="https://github.com/sechan9999/JobPractice" class="card" target="_blank">
+                <div class="icon">🐙</div>
+                <div class="card-title">GitHub Repository</div>
+                <div class="card-desc">View source code and scripts.</div>
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>
