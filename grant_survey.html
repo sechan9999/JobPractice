@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grant Accrual Survey - Data Collection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8e8e8;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            font-size: 56px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #8892b0;
+        }
+
+        /* Progress */
+        .progress-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            color: #8892b0;
+        }
+
+        .progress-percent {
+            font-size: 0.9rem;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .step-indicators {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .step-dot {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .step-dot.active {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        .step-dot.current {
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            box-shadow: 0 4px 20px rgba(0, 212, 255, 0.5);
+            transform: scale(1.15);
+        }
+
+        /* Form */
+        .form-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 24px;
+            padding: 45px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .section-icon {
+            font-size: 38px;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+
+        .fields-grid {
+            display: grid;
+            gap: 28px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .field-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .field-container.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #c8d6e5;
+        }
+
+        .required {
+            color: #ff6b6b;
+            margin-left: 4px;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 16px 20px;
+            font-size: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+        }
+
+        input.error,
+        select.error {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238892b0' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .hint {
+            font-size: 0.8rem;
+            color: #8892b0;
+            font-style: italic;
+        }
+
+        .error-text {
+            font-size: 0.8rem;
+            color: #ff6b6b;
+        }
+
+        .calculated-field {
+            padding: 16px 20px;
+            font-size: 1rem;
+            border: 2px dashed rgba(0, 212, 255, 0.4);
+            border-radius: 12px;
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #c8d6e5;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #00d4ff;
+            cursor: pointer;
+        }
+
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 45px;
+            padding-top: 35px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn {
+            padding: 16px 36px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-back {
+            background: rgba(255, 255, 255, 0.1);
+            color: #c8d6e5;
+        }
+
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-back:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            color: #fff;
+            box-shadow: 0 6px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: #fff;
+            box-shadow: 0 6px 25px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 184, 148, 0.5);
+        }
+
+        /* Summary */
+        .summary-section {
+            margin-bottom: 25px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            background: rgba(255, 255, 255, 0.05);
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            padding: 8px 18px;
+            font-size: 0.85rem;
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit:hover {
+            background: rgba(0, 212, 255, 0.3);
+        }
+
+        .summary-content {
+            padding: 22px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .summary-value {
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        /* Success */
+        .success-container {
+            text-align: center;
+            padding: 70px 45px;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            color: #fff;
+            margin: 0 auto 35px auto;
+            box-shadow: 0 15px 50px rgba(0, 184, 148, 0.5);
+        }
+
+        .success-title {
+            font-size: 2rem;
+            margin-bottom: 18px;
+        }
+
+        .success-text {
+            font-size: 1.05rem;
+            color: #8892b0;
+            margin-bottom: 35px;
+        }
+
+        .success-details {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 35px;
+            text-align: left;
+        }
+
+        .success-detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .success-actions {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-download {
+            padding: 14px 28px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download-primary {
+            background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+            color: #fff;
+        }
+
+        .btn-download-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-new {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: #fff;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 35px 20px;
+            color: #8892b0;
+            font-size: 0.9rem;
+        }
+
+        .footer-small {
+            font-size: 0.8rem;
+            margin-top: 8px;
+            opacity: 0.7;
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 30px 20px;
+            }
+
+            .title {
+                font-size: 1.8rem;
+            }
+
+            .step-dot {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+
+            .field-row {
+                grid-template-columns: 1fr;
+            }
+
+            .navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .success-actions {
+                flex-direction: column;
+            }
+
+            .btn-download {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">🏛️</div>
+            <h1 class="title">Grant Accrual Survey</h1>
+            <p class="subtitle">Expenditure Prediction Data Collection</p>
+        </header>
+
+        <!-- Progress -->
+        <div class="progress-container">
+            <div class="progress-header">
+                <span class="progress-text" id="progress-text">Section 1 of 5</span>
+                <span class="progress-percent" id="progress-percent">0% Complete</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="step-indicators" id="step-indicators">
+                <div class="step-dot current" data-step="0">📋</div>
+                <div class="step-dot" data-step="1">📊</div>
+                <div class="step-dot" data-step="2">🏢</div>
+                <div class="step-dot" data-step="3">📈</div>
+                <div class="step-dot" data-step="4">🎯</div>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <!-- Section 1: Basic Grant Information -->
+            <div class="form-section" id="section-0">
+                <div class="section-header">
+                    <span class="section-icon">📋</span>
+                    <h2 class="section-title">Basic Grant Information</h2>
+                </div>
+                <div class="fields-grid">
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Grantee ID <span class="required">*</span></label>
+                            <input type="text" name="grantee_id" placeholder="e.g., GR-2024-001" required>
+                        </div>
+                        <div class="field-container">
+                            <label>Organization Name <span class="required">*</span></label>
+                            <input type="text" name="organization_name" placeholder="Enter organization name" required>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Program Type <span class="required">*</span></label>
+                            <select name="program_type" required>
+                                <option value="">Select...</option>
+                                <option value="NCCC">NCCC</option>
+                                <option value="VISTA">VISTA</option>
+                                <option value="State">State</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="field-container">
+                            <label>Grant Size Category <span class="required">*</span></label>
+                            <select name="size_category" required>
+                                <option value="">Select...</option>
+                                <option value="Small">Small (&lt; $150K)</option>
+                                <option value="Medium">Medium ($150K - $350K)</option>
+                                <option value="Large">Large (&gt; $350K)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Total Award Amount ($) <span class="required">*</span></label>
+                            <input type="number" name="award_amount" placeholder="0.00" min="0" step="0.01" required>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Grant Start Date <span class="required">*</span></label>
+                            <input type="date" name="grant_start_date" required>
+                        </div>
+                        <div class="field-container">
+                            <label>Grant End Date <span class="required">*</span></label>
+                            <input type="date" name="grant_end_date" required>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Historical Performance -->
+            <div class="form-section hidden" id="section-1">
+                <div class="section-header">
+                    <span class="section-icon">📊</span>
+                    <h2 class="section-title">Historical Performance</h2>
+                </div>
+                <div class="fields-grid">
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Prior Year Expenditure Rate (%) <span class="required">*</span></label>
+                            <input type="number" name="prior_year_exp_rate" placeholder="0-100" min="0" max="100"
+                                step="0.1" required>
+                            <span class="hint">Last year's spending as % of award</span>
+                        </div>
+                        <div class="field-container">
+                            <label>Average Historical Rate (%)</label>
+                            <input type="number" name="avg_historical_rate" placeholder="0-100" min="0" max="100"
+                                step="0.1">
+                            <span class="hint">3-year average expenditure rate</span>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Years in Program <span class="required">*</span></label>
+                            <input type="number" name="years_in_program" placeholder="Number of years" min="0" max="50"
+                                required>
+                        </div>
+                        <div class="field-container">
+                            <label>Number of Previous Grants</label>
+                            <input type="number" name="previous_grants_count" placeholder="0" min="0">
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>On-Time Completion Rate (%)</label>
+                            <input type="number" name="on_time_completion_history" placeholder="0-100" min="0" max="100"
+                                step="0.1">
+                            <span class="hint">% of previous grants completed on time</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Organization Profile -->
+            <div class="form-section hidden" id="section-2">
+                <div class="section-header">
+                    <span class="section-icon">🏢</span>
+                    <h2 class="section-title">Organization Profile</h2>
+                </div>
+                <div class="fields-grid">
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Organization Type <span class="required">*</span></label>
+                            <select name="organization_type" required>
+                                <option value="">Select...</option>
+                                <option value="Non-profit">Non-profit</option>
+                                <option value="Government">Government</option>
+                                <option value="Educational Institution">Educational Institution</option>
+                                <option value="Tribal Organization">Tribal Organization</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="field-container">
+                            <label>Number of Staff <span class="required">*</span></label>
+                            <input type="number" name="staff_count" placeholder="0" min="1" required>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Annual Operating Budget ($)</label>
+                            <input type="number" name="annual_budget" placeholder="0" min="0" step="0.01">
+                        </div>
+                        <div class="field-container">
+                            <label>Geographic Region <span class="required">*</span></label>
+                            <select name="geographic_region" required>
+                                <option value="">Select...</option>
+                                <option value="Northeast">Northeast</option>
+                                <option value="Southeast">Southeast</option>
+                                <option value="Midwest">Midwest</option>
+                                <option value="Southwest">Southwest</option>
+                                <option value="West">West</option>
+                                <option value="Pacific">Pacific</option>
+                                <option value="Territories">Territories</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>State/Territory <span class="required">*</span></label>
+                            <input type="text" name="state" placeholder="e.g., CA, NY, TX" required>
+                        </div>
+                        <div class="field-container">
+                            <label>Service Area Type <span class="required">*</span></label>
+                            <select name="rural_urban" required>
+                                <option value="">Select...</option>
+                                <option value="Urban">Urban</option>
+                                <option value="Suburban">Suburban</option>
+                                <option value="Rural">Rural</option>
+                                <option value="Mixed">Mixed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Current Grant Status -->
+            <div class="form-section hidden" id="section-3">
+                <div class="section-header">
+                    <span class="section-icon">📈</span>
+                    <h2 class="section-title">Current Grant Status</h2>
+                </div>
+                <div class="fields-grid">
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Current Expenditure to Date ($) <span class="required">*</span></label>
+                            <input type="number" name="current_expenditure" placeholder="0.00" min="0" step="0.01"
+                                required>
+                        </div>
+                        <div class="field-container">
+                            <label>Current Expenditure Rate (%)</label>
+                            <div class="calculated-field" id="current_exp_rate">Auto-calculated</div>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Months Elapsed <span class="required">*</span></label>
+                            <input type="number" name="months_elapsed" placeholder="0" min="0" max="60" required>
+                        </div>
+                        <div class="field-container">
+                            <label>Total Grant Duration (Months) <span class="required">*</span></label>
+                            <input type="number" name="total_grant_months" placeholder="12" min="1" max="60" required>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Milestone Completion (%) <span class="required">*</span></label>
+                            <input type="number" name="milestone_completion" placeholder="0-100" min="0" max="100"
+                                step="0.1" required>
+                            <span class="hint">% of planned milestones completed</span>
+                        </div>
+                        <div class="field-container">
+                            <label>Budget Modifications Filed <span class="required">*</span></label>
+                            <select name="budget_modification" required>
+                                <option value="">Select...</option>
+                                <option value="None">None</option>
+                                <option value="1 modification">1 modification</option>
+                                <option value="2 modifications">2 modifications</option>
+                                <option value="3+ modifications">3+ modifications</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Expenditure Forecast -->
+            <div class="form-section hidden" id="section-4">
+                <div class="section-header">
+                    <span class="section-icon">🎯</span>
+                    <h2 class="section-title">Expenditure Forecast</h2>
+                </div>
+                <div class="fields-grid">
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Expected Final Expenditure Rate (%) <span class="required">*</span></label>
+                            <input type="number" name="expected_final_exp_rate" placeholder="0-100" min="0" max="100"
+                                step="0.1" required>
+                            <span class="hint">Your best estimate of final spending rate</span>
+                        </div>
+                        <div class="field-container">
+                            <label>Confidence in Estimate <span class="required">*</span></label>
+                            <select name="confidence_level" required>
+                                <option value="">Select...</option>
+                                <option value="Very Low">Very Low</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Very High">Very High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container full-width">
+                            <label>Major Challenges</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="challenges" value="Staffing Issues"> Staffing Issues
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="challenges" value="Supply Chain Delays"> Supply Chain
+                                    Delays
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="challenges" value="Regulatory Compliance"> Regulatory
+                                    Compliance
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="challenges" value="Budget Constraints"> Budget
+                                    Constraints
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="challenges" value="Technical Issues"> Technical Issues
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" name="challenges" value="None"> None
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container">
+                            <label>Projected Carryover Amount ($)</label>
+                            <input type="number" name="projected_carryover" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-container full-width">
+                            <label>Additional Notes</label>
+                            <textarea name="additional_notes"
+                                placeholder="Any additional information that may affect expenditure..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="form-section hidden" id="section-summary">
+                <div class="section-header">
+                    <span class="section-icon">📝</span>
+                    <h2 class="section-title">Review Your Submission</h2>
+                </div>
+                <div id="summary-content"></div>
+            </div>
+
+            <!-- Success Section -->
+            <div class="form-section hidden" id="section-success">
+                <div class="success-container">
+                    <div class="success-icon">✓</div>
+                    <h2 class="success-title">Survey Submitted Successfully!</h2>
+                    <p class="success-text">Thank you for completing the Grant Accrual Survey. Your responses have been
+                        recorded.</p>
+                    <div class="success-details" id="success-details"></div>
+                    <div class="success-actions">
+                        <button class="btn-download btn-download-primary" onclick="downloadJSON()">📥 Download
+                            JSON</button>
+                        <button class="btn-download btn-download-secondary" onclick="downloadCSV()">📊 Download
+                            CSV</button>
+                        <button class="btn-download btn-new" onclick="startNewSurvey()">➕ New Survey</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="navigation" id="navigation">
+                <button class="btn btn-back" id="btn-back" onclick="goBack()" disabled>← Back</button>
+                <button class="btn btn-next" id="btn-next" onclick="goNext()">Next →</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Grant Accrual Validation Project • Data Collection Survey</p>
+            <p class="footer-small">All information is confidential and used for statistical modeling purposes only.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Survey state
+        let currentStep = 0;
+        const totalSteps = 5;
+        let formData = {};
+
+        // Section configurations
+        const sections = [
+            { id: 'section-0', icon: '📋', title: 'Basic Grant Information' },
+            { id: 'section-1', icon: '📊', title: 'Historical Performance' },
+            { id: 'section-2', icon: '🏢', title: 'Organization Profile' },
+            { id: 'section-3', icon: '📈', title: 'Current Grant Status' },
+            { id: 'section-4', icon: '🎯', title: 'Expenditure Forecast' }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            updateProgress();
+            setupAutoCalculation();
+            setupInputListeners();
+        });
+
+        // Setup auto-calculation for current expenditure rate
+        function setupAutoCalculation() {
+            const expenditure = document.querySelector('[name="current_expenditure"]');
+            const award = document.querySelector('[name="award_amount"]');
+
+            [expenditure, award].forEach(input => {
+                if (input) {
+                    input.addEventListener('input', updateCalculatedRate);
+                }
+            });
+        }
+
+        function updateCalculatedRate() {
+            const expenditure = parseFloat(document.querySelector('[name="current_expenditure"]')?.value) || 0;
+            const award = parseFloat(document.querySelector('[name="award_amount"]')?.value) || 0;
+            const rateField = document.getElementById('current_exp_rate');
+
+            if (award > 0 && expenditure >= 0) {
+                const rate = (expenditure / award * 100).toFixed(1);
+                rateField.textContent = rate + '%';
+            } else {
+                rateField.textContent = 'Auto-calculated';
+            }
+        }
+
+        // Setup input listeners
+        function setupInputListeners() {
+            document.querySelectorAll('input, select, textarea').forEach(input => {
+                input.addEventListener('change', function () {
+                    formData[this.name] = this.type === 'checkbox'
+                        ? getCheckedValues(this.name)
+                        : this.value;
+                    updateProgress();
+                });
+
+                input.addEventListener('input', function () {
+                    if (this.classList.contains('error')) {
+                        this.classList.remove('error');
+                    }
+                });
+            });
+        }
+
+        function getCheckedValues(name) {
+            const checkboxes = document.querySelectorAll(`[name="${name}"]:checked`);
+            return Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        // Update progress
+        function updateProgress() {
+            const allInputs = document.querySelectorAll('input[required], select[required]');
+            let filled = 0;
+            allInputs.forEach(input => {
+                if (input.value && input.value.trim() !== '') filled++;
+            });
+
+            const percent = Math.round((filled / allInputs.length) * 100);
+
+            document.getElementById('progress-text').textContent = `Section ${currentStep + 1} of ${totalSteps}`;
+            document.getElementById('progress-percent').textContent = `${percent}% Complete`;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+
+            // Update step indicators
+            document.querySelectorAll('.step-dot').forEach((dot, index) => {
+                dot.classList.remove('active', 'current');
+                if (index < currentStep) dot.classList.add('active');
+                if (index === currentStep) dot.classList.add('current');
+            });
+        }
+
+        // Validate current section
+        function validateSection() {
+            const currentSection = document.getElementById(`section-${currentStep}`);
+            if (!currentSection) return true;
+
+            const requiredFields = currentSection.querySelectorAll('[required]');
+            let isValid = true;
+
+            requiredFields.forEach(field => {
+                if (!field.value || field.value.trim() === '') {
+                    field.classList.add('error');
+                    isValid = false;
+                } else {
+                    field.classList.remove('error');
+                }
+
+                // Additional validation for number fields
+                if (field.type === 'number') {
+                    const min = parseFloat(field.min);
+                    const max = parseFloat(field.max);
+                    const value = parseFloat(field.value);
+
+                    if (!isNaN(min) && value < min) {
+                        field.classList.add('error');
+                        isValid = false;
+                    }
+                    if (!isNaN(max) && value > max) {
+                        field.classList.add('error');
+                        isValid = false;
+                    }
+                }
+            });
+
+            return isValid;
+        }
+
+        // Collect form data
+        function collectFormData() {
+            formData = {};
+            document.querySelectorAll('input, select, textarea').forEach(input => {
+                if (input.type === 'checkbox') {
+                    if (!formData[input.name]) formData[input.name] = [];
+                    if (input.checked) formData[input.name].push(input.value);
+                } else {
+                    formData[input.name] = input.value;
+                }
+            });
+
+            // Add calculated field
+            const expenditure = parseFloat(formData.current_expenditure) || 0;
+            const award = parseFloat(formData.award_amount) || 0;
+            formData.current_exp_rate = award > 0 ? (expenditure / award * 100).toFixed(2) : 0;
+
+            return formData;
+        }
+
+        // Navigation
+        function goNext() {
+            if (!validateSection()) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            collectFormData();
+
+            if (currentStep < totalSteps - 1) {
+                // Hide current section
+                document.getElementById(`section-${currentStep}`).classList.add('hidden');
+                currentStep++;
+                // Show next section
+                document.getElementById(`section-${currentStep}`).classList.remove('hidden');
+
+                document.getElementById('btn-back').disabled = false;
+
+                if (currentStep === totalSteps - 1) {
+                    document.getElementById('btn-next').textContent = 'Review →';
+                }
+            } else {
+                // Show summary
+                showSummary();
+            }
+
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBack() {
+            if (document.getElementById('section-summary').classList.contains('hidden') === false) {
+                // Hide summary, show last section
+                document.getElementById('section-summary').classList.add('hidden');
+                document.getElementById(`section-${currentStep}`).classList.remove('hidden');
+                document.getElementById('btn-next').textContent = 'Review →';
+                document.getElementById('btn-next').classList.remove('btn-submit');
+                document.getElementById('btn-next').classList.add('btn-next');
+                document.getElementById('btn-next').onclick = goNext;
+            } else if (currentStep > 0) {
+                document.getElementById(`section-${currentStep}`).classList.add('hidden');
+                currentStep--;
+                document.getElementById(`section-${currentStep}`).classList.remove('hidden');
+
+                if (currentStep === 0) {
+                    document.getElementById('btn-back').disabled = true;
+                }
+
+                document.getElementById('btn-next').textContent = 'Next →';
+            }
+
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Show summary
+        function showSummary() {
+            collectFormData();
+
+            // Hide last section
+            document.getElementById(`section-${currentStep}`).classList.add('hidden');
+
+            // Build summary HTML
+            let summaryHTML = '';
+
+            sections.forEach((section, index) => {
+                summaryHTML += `
+                    <div class="summary-section">
+                        <div class="summary-header">
+                            <span>${section.icon} ${section.title}</span>
+                            <button class="btn-edit" onclick="editSection(${index})">Edit</button>
+                        </div>
+                        <div class="summary-content">
+                            ${getSectionSummary(index)}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('summary-content').innerHTML = summaryHTML;
+            document.getElementById('section-summary').classList.remove('hidden');
+
+            // Update button
+            document.getElementById('btn-next').textContent = 'Submit Survey ✓';
+            document.getElementById('btn-next').classList.remove('btn-next');
+            document.getElementById('btn-next').classList.add('btn-submit');
+            document.getElementById('btn-next').onclick = submitSurvey;
+        }
+
+        function getSectionSummary(sectionIndex) {
+            const fields = {
+                0: ['grantee_id', 'organization_name', 'program_type', 'size_category', 'award_amount', 'grant_start_date', 'grant_end_date'],
+                1: ['prior_year_exp_rate', 'avg_historical_rate', 'years_in_program', 'previous_grants_count', 'on_time_completion_history'],
+                2: ['organization_type', 'staff_count', 'annual_budget', 'geographic_region', 'state', 'rural_urban'],
+                3: ['current_expenditure', 'current_exp_rate', 'months_elapsed', 'total_grant_months', 'milestone_completion', 'budget_modification'],
+                4: ['expected_final_exp_rate', 'confidence_level', 'challenges', 'projected_carryover', 'additional_notes']
+            };
+
+            const labels = {
+                grantee_id: 'Grantee ID',
+                organization_name: 'Organization Name',
+                program_type: 'Program Type',
+                size_category: 'Grant Size Category',
+                award_amount: 'Total Award Amount',
+                grant_start_date: 'Grant Start Date',
+                grant_end_date: 'Grant End Date',
+                prior_year_exp_rate: 'Prior Year Expenditure Rate',
+                avg_historical_rate: 'Average Historical Rate',
+                years_in_program: 'Years in Program',
+                previous_grants_count: 'Previous Grants Count',
+                on_time_completion_history: 'On-Time Completion Rate',
+                organization_type: 'Organization Type',
+                staff_count: 'Number of Staff',
+                annual_budget: 'Annual Operating Budget',
+                geographic_region: 'Geographic Region',
+                state: 'State/Territory',
+                rural_urban: 'Service Area Type',
+                current_expenditure: 'Current Expenditure',
+                current_exp_rate: 'Current Expenditure Rate',
+                months_elapsed: 'Months Elapsed',
+                total_grant_months: 'Total Grant Duration',
+                milestone_completion: 'Milestone Completion',
+                budget_modification: 'Budget Modifications',
+                expected_final_exp_rate: 'Expected Final Expenditure Rate',
+                confidence_level: 'Confidence Level',
+                challenges: 'Major Challenges',
+                projected_carryover: 'Projected Carryover',
+                additional_notes: 'Additional Notes'
+            };
+
+            let html = '';
+            fields[sectionIndex].forEach(field => {
+                let value = formData[field];
+
+                // Format values
+                if (field.includes('amount') || field.includes('expenditure') || field.includes('budget') || field.includes('carryover')) {
+                    value = value ? '$' + parseFloat(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A';
+                } else if (field.includes('rate') || field.includes('completion')) {
+                    value = value ? value + '%' : 'N/A';
+                } else if (Array.isArray(value)) {
+                    value = value.length > 0 ? value.join(', ') : 'None';
+                } else if (!value) {
+                    value = 'Not provided';
+                }
+
+                html += `
+                    <div class="summary-item">
+                        <span class="summary-label">${labels[field]}:</span>
+                        <span class="summary-value">${value}</span>
+                    </div>
+                `;
+            });
+
+            return html;
+        }
+
+        function editSection(index) {
+            document.getElementById('section-summary').classList.add('hidden');
+            currentStep = index;
+            document.getElementById(`section-${index}`).classList.remove('hidden');
+
+            document.getElementById('btn-next').textContent = index === totalSteps - 1 ? 'Review →' : 'Next →';
+            document.getElementById('btn-next').classList.remove('btn-submit');
+            document.getElementById('btn-next').classList.add('btn-next');
+            document.getElementById('btn-next').onclick = goNext;
+            document.getElementById('btn-back').disabled = index === 0;
+
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Submit survey
+        function submitSurvey() {
+            collectFormData();
+            formData.submission_timestamp = new Date().toISOString();
+            formData.submission_id = 'SUB-' + Date.now();
+
+            // Hide summary and navigation
+            document.getElementById('section-summary').classList.add('hidden');
+            document.getElementById('navigation').classList.add('hidden');
+            document.querySelector('.progress-container').classList.add('hidden');
+
+            // Show success
+            document.getElementById('success-details').innerHTML = `
+                <div class="success-detail-item">
+                    <span class="summary-label">Grantee ID:</span>
+                    <span class="summary-value">${formData.grantee_id}</span>
+                </div>
+                <div class="success-detail-item">
+                    <span class="summary-label">Organization:</span>
+                    <span class="summary-value">${formData.organization_name}</span>
+                </div>
+                <div class="success-detail-item">
+                    <span class="summary-label">Submission ID:</span>
+                    <span class="summary-value">${formData.submission_id}</span>
+                </div>
+                <div class="success-detail-item">
+                    <span class="summary-label">Submission Time:</span>
+                    <span class="summary-value">${new Date().toLocaleString()}</span>
+                </div>
+            `;
+            document.getElementById('section-success').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Download functions
+        function downloadJSON() {
+            const content = JSON.stringify(formData, null, 2);
+            downloadFile(content, `grant_survey_${formData.grantee_id}_${Date.now()}.json`, 'application/json');
+        }
+
+        function downloadCSV() {
+            const flatData = {};
+            Object.keys(formData).forEach(key => {
+                flatData[key] = Array.isArray(formData[key]) ? formData[key].join(';') : formData[key];
+            });
+
+            const headers = Object.keys(flatData).join(',');
+            const values = Object.values(flatData).map(v => {
+                if (typeof v === 'string' && (v.includes(',') || v.includes('"'))) {
+                    return '"' + v.replace(/"/g, '""') + '"';
+                }
+                return v;
+            }).join(',');
+
+            const content = headers + '\n' + values;
+            downloadFile(content, `grant_survey_${formData.grantee_id}_${Date.now()}.csv`, 'text/csv');
+        }
+
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Start new survey
+        function startNewSurvey() {
+            // Reset form
+            document.querySelectorAll('input, select, textarea').forEach(input => {
+                if (input.type === 'checkbox') {
+                    input.checked = false;
+                } else {
+                    input.value = '';
+                }
+                input.classList.remove('error');
+            });
+
+            formData = {};
+            currentStep = 0;
+
+            // Hide success, show first section
+            document.getElementById('section-success').classList.add('hidden');
+            document.getElementById('section-0').classList.remove('hidden');
+            document.getElementById('navigation').classList.remove('hidden');
+            document.querySelector('.progress-container').classList.remove('hidden');
+
+            // Reset button
+            document.getElementById('btn-back').disabled = true;
+            document.getElementById('btn-next').textContent = 'Next →';
+            document.getElementById('btn-next').classList.remove('btn-submit');
+            document.getElementById('btn-next').classList.add('btn-next');
+            document.getElementById('btn-next').onclick = goNext;
+
+            updateProgress();
+            updateCalculatedRate();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+
+</html>
