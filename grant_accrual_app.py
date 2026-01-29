@@ -1363,29 +1363,46 @@ elif model_mode == "Advanced Analytics (New)":
     with tab_api:
         st.subheader("💾 API & Database")
         
+        # Auto-initialize database on tab load
+        init_database()
+        
         col1, col2 = st.columns(2)
         with col1:
             st.markdown("**Save Data to DB**")
             if st.button("💾 Save Grants to SQLite"):
-                init_database()
                 conn = sqlite3.connect('grants.db')
                 db_df = df_adv[['Grant ID', 'Program Type', 'Award Amount', 'Risk Score']].copy()
                 db_df.columns = ['grant_id', 'program_type', 'award_amount', 'risk_score']
                 db_df.to_sql('grants', conn, if_exists='replace', index=False)
                 conn.close()
-                st.success("Saved to grants.db")
+                st.success("✅ Saved to grants.db")
+                st.rerun()
+        
+        # Check if grants table exists
+        conn = sqlite3.connect('grants.db')
+        table_exists = pd.read_sql("SELECT name FROM sqlite_master WHERE type='table' AND name='grants'", conn)
+        conn.close()
+        
+        if table_exists.empty:
+            st.warning("⚠️ No data in database yet. Click '💾 Save Grants to SQLite' first!")
         
         with col2:
             st.markdown("**Custom SQL Query**")
             query = st.text_area("SQL", "SELECT * FROM grants WHERE risk_score > 70 LIMIT 5")
             if st.button("▶️ Run Query"):
-                try:
-                    conn = sqlite3.connect('grants.db')
-                    result = pd.read_sql(query, conn)
-                    conn.close()
-                    st.dataframe(result)
-                except Exception as e:
-                    st.error(f"Error: {e}")
+                if table_exists.empty:
+                    st.error("❌ Please save data to database first using the button on the left.")
+                else:
+                    try:
+                        conn = sqlite3.connect('grants.db')
+                        result = pd.read_sql(query, conn)
+                        conn.close()
+                        if result.empty:
+                            st.info("Query returned 0 rows.")
+                        else:
+                            st.dataframe(result)
+                    except Exception as e:
+                        st.error(f"Error: {e}")
         
         st.markdown("---")
         st.markdown("**Simulated API Endpoint**")
