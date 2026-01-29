@@ -39,16 +39,42 @@ except ImportError:
 # Page Config
 st.set_page_config(layout="wide", page_title="Grant Accrual Master", page_icon="📈")
 
-# Style adjustments for "Premium" look
+# Style adjustments for "Premium" look - Dark Mode Compatible
 st.markdown("""
 <style>
-    .main { padding-top: 2rem; background-color: #f8f9fa; }
-    .stMetric { background-color: #ffffff; padding: 15px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-    h1 { color: #2c3e50; font-family: 'Inter', sans-serif; font-weight: 700; }
-    h2, h3 { color: #34495e; font-family: 'Inter', sans-serif; }
+    /* Remove hardcoded backgrounds - let Streamlit theme handle it */
+    .main { padding-top: 2rem; }
+    
+    /* Metric cards - use transparent/inherit instead of white */
+    .stMetric { 
+        padding: 15px; 
+        border-radius: 12px; 
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        background-color: transparent !important;
+    }
+    
+    /* Headers - use inherit for dark mode compatibility */
+    h1 { font-family: 'Inter', sans-serif; font-weight: 700; }
+    h2, h3 { font-family: 'Inter', sans-serif; }
+    
     .highlight { color: #e74c3c; font-weight: bold; }
-    .success-box { background-color: #d4edda; color: #155724; padding: 15px; border-radius: 10px; border-left: 5px solid #28a745; }
-    div[data-testid="stExpander"] { border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    
+    /* Success box with dark mode support */
+    .success-box { 
+        background-color: rgba(40, 167, 69, 0.15); 
+        color: inherit; 
+        padding: 15px; 
+        border-radius: 10px; 
+        border-left: 5px solid #28a745; 
+    }
+    
+    div[data-testid="stExpander"] { 
+        border-radius: 10px; 
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+    }
+    
+    /* Fix dataframe styling in dark mode */
+    .stDataFrame { color: inherit; }
 </style>
 """, unsafe_allow_html=True)
 
