@@ -1,6 +1,6 @@
 # 🚀 JobPractice
 
-> **HeeKyoung Chun, ScD** | Senior Data Scientist | 16+ Years Healthcare Analytics | CDC | NLP & MLOps
+> **HK Chun, ScD** | Senior Data Scientist | Healthcare/Financial Analytics | CDC | NLP & MLOps
 
 [![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![SAS](https://img.shields.io/badge/SAS-9.4-00599C?style=flat-square&logo=sas&logoColor=white)](https://www.sas.com)
