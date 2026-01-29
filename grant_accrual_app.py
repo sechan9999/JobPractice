@@ -13,7 +13,28 @@ from sklearn.linear_model import Ridge, BayesianRidge
 from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error, mean_absolute_percentage_error
 from scipy.stats import norm
+from scipy import stats
 from datetime import datetime, timedelta
+import plotly.graph_objects as go
+import plotly.express as px
+import sqlite3
+import json
+import time
+import base64
+from io import BytesIO
+import warnings
+warnings.filterwarnings('ignore')
+
+# PDF Generation (Optional)
+try:
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import letter
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet
+    from reportlab.lib.units import inch
+    PDF_AVAILABLE = True
+except ImportError:
+    PDF_AVAILABLE = False
 
 # Page Config
 st.set_page_config(layout="wide", page_title="Grant Accrual Master", page_icon="📈")
@@ -245,7 +266,7 @@ def run_model_comparison(train_df):
 st.sidebar.header("⚙️ Analysis Settings")
 
 
-model_mode = st.sidebar.radio("Methodology", ["Historical Cohort Analysis", "Regression Analysis (Legacy)", "Longitudinal Stress Test (DOGE)"])
+model_mode = st.sidebar.radio("Methodology", ["Historical Cohort Analysis", "Regression Analysis (Legacy)", "Longitudinal Stress Test (DOGE)", "Anomaly Detection (Sleeping Grants)", "Advanced Analytics (New)"])
 
 st.sidebar.markdown("---")
 total_pop = st.sidebar.number_input("Total Population (Grants)", min_value=100, max_value=5000, value=500, step=100)
@@ -661,7 +682,7 @@ Sensitivity analysis confirms the estimate is robust within a {int(burn_rate_sen
             .background_gradient(subset=['Accrual Liability ($)'], cmap="Blues")
         )
 
-else:
+elif model_mode == "Regression Analysis (Legacy)":
     # --------------------------------------------------------------------------
     # DASHBOARD MODE: STATISTICAL VALIDATION (WLS)
     # --------------------------------------------------------------------------
@@ -1070,7 +1091,7 @@ for w in simulated_weights:
             st.markdown(f"- ✅ {check}")
             
         st.markdown("---")
-        st.markdown("### � Program-Level Detail")
+        st.markdown("### 📊 Program-Level Detail")
         st.dataframe(
             prog_agg[['program_type', 'UDO_balance', 'est_liability', 'rate', 'pct']]
             .style.format({
@@ -1081,4 +1102,305 @@ for w in simulated_weights:
             })
             .background_gradient(subset=['est_liability'], cmap='Blues')
         )
+
+# ==============================================================================
+# ANOMALY DETECTION (SLEEPING GRANTS)
+# ==============================================================================
+elif model_mode == "Anomaly Detection (Sleeping Grants)":
+    st.title("🚨 Anomaly Detection: 'Sleeping Grants'")
+    st.markdown("Identify grants falling behind schedule or burning cash too fast.")
+
+    @st.cache_data
+    def generate_anomaly_data(n=200):
+        np.random.seed(99)
+        data = []
+        for i in range(n):
+            award = np.random.uniform(50000, 1000000)
+            duration = np.random.randint(12, 37)
+            active_month = np.random.randint(1, duration + 1)
+            time_pct = active_month / duration
+            base_spend_pct = time_pct * np.random.normal(1.0, 0.2)
+            
+            category = "Normal"
+            dice = np.random.random()
+            if dice < 0.05:
+                time_pct = np.random.uniform(0.6, 0.95)
+                base_spend_pct = np.random.uniform(0.05, 0.25)
+                category = "Sleeping"
+            elif dice < 0.08:
+                time_pct = np.random.uniform(0.1, 0.4)
+                base_spend_pct = np.random.uniform(0.6, 0.9)
+                category = "Fast Burn"
+                
+            spend_pct = np.clip(base_spend_pct, 0, 1.0)
+            spent = award * spend_pct
+            
+            data.append({
+                'Grant ID': f"GR-{2025000+i}",
+                'Award ($)': award,
+                'Spent ($)': spent,
+                'Time Elapsed (%)': time_pct,
+                'Budget Spent (%)': spend_pct,
+                'Status': category,
+                'Duration (Mos)': duration,
+                'Active Month': active_month
+            })
+        return pd.DataFrame(data)
+
+    df_anom = generate_anomaly_data(n=total_pop)
+    sleeping = df_anom[df_anom['Status'] == "Sleeping"]
+    fast = df_anom[df_anom['Status'] == "Fast Burn"]
+    
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Sleeping Grants", f"{len(sleeping)}", f"{len(sleeping)/len(df_anom):.1%} of portfolio", delta_color="inverse")
+    col2.metric("Fast Burners", f"{len(fast)}", "High Risk", delta_color="inverse")
+    col3.metric("Total At Risk", f"${(sleeping['Award ($)'].sum() + fast['Award ($)'].sum())/1e6:.1f}M", "Total Award Value")
+
+    st.markdown("### 🔍 Portfolio Health Matrix")
+    st.info("**'Danger Zone'**: bottom-right quadrant (Time Elapsed > 60% but Budget Spent < 30%)")
+    
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors_map = {'Normal': '#e0e0e0', 'Sleeping': '#ff4b4b', 'Fast Burn': '#ffa600'}
+    
+    sns.scatterplot(data=df_anom, x='Time Elapsed (%)', y='Budget Spent (%)', 
+                    hue='Status', palette=colors_map, s=100, alpha=0.8, ax=ax)
+    ax.axvline(0.6, color='gray', linestyle='--', alpha=0.5)
+    ax.axhline(0.3, color='gray', linestyle='--', alpha=0.5)
+    ax.text(0.85, 0.1, "SLEEPING\n(Action Required)", color='red', ha='center', fontweight='bold', 
+            bbox=dict(facecolor='white', alpha=0.8, edgecolor='red'))
+    ax.text(0.2, 0.8, "FAST BURN\n(Audit Risk)", color='orange', ha='center', fontweight='bold',
+            bbox=dict(facecolor='white', alpha=0.8, edgecolor='orange'))
+    ax.set_xlim(0, 1.05)
+    ax.set_ylim(0, 1.05)
+    ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{x:.0%}'))
+    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'{x:.0%}'))
+    st.pyplot(fig)
+    
+    st.markdown("### 📋 Remediation List")
+    tab1, tab2 = st.tabs(["Sleeping Grants (Stalled)", "Fast Burners (Overspending)"])
+    
+    with tab1:
+        st.dataframe(sleeping.style.format({
+            'Award ($)': '${:,.0f}', 'Spent ($)': '${:,.0f}',
+            'Time Elapsed (%)': '{:.1%}', 'Budget Spent (%)': '{:.1%}'
+        }).background_gradient(subset=['Time Elapsed (%)'], cmap='Reds'))
+        if not sleeping.empty:
+            st.download_button("📥 Download Sleeping List", sleeping.to_csv(), "sleeping_grants.csv")
+            
+    with tab2:
+        st.dataframe(fast.style.format({
+            'Award ($)': '${:,.0f}', 'Spent ($)': '${:,.0f}',
+            'Time Elapsed (%)': '{:.1%}', 'Budget Spent (%)': '{:.1%}'
+        }).background_gradient(subset=['Budget Spent (%)'], cmap='Oranges'))
+
+# ==============================================================================
+# ADVANCED ANALYTICS (NEW FEATURES)
+# ==============================================================================
+elif model_mode == "Advanced Analytics (New)":
+    st.title("🔮 Advanced Analytics Dashboard")
+    st.markdown("Email Automation, Predictive Analytics, API/Database, and PDF Reports")
+    
+    def init_database():
+        conn = sqlite3.connect('grants.db')
+        c = conn.cursor()
+        c.execute('''CREATE TABLE IF NOT EXISTS grants 
+                     (grant_id TEXT PRIMARY KEY, program_type TEXT, award_amount REAL, risk_score REAL)''')
+        c.execute('''CREATE TABLE IF NOT EXISTS email_logs 
+                     (id INTEGER PRIMARY KEY AUTOINCREMENT, grant_id TEXT, recipient TEXT, sent_at TIMESTAMP)''')
+        c.execute('''CREATE TABLE IF NOT EXISTS predictions 
+                     (id INTEGER PRIMARY KEY AUTOINCREMENT, grant_id TEXT, pred_date TEXT, horizon INT, risk REAL)''')
+        conn.commit()
+        conn.close()
+    
+    @st.cache_data
+    def generate_advanced_data(n=300):
+        np.random.seed(42)
+        program_types = ['Research', 'Service', 'Training', 'Infrastructure']
+        data = []
+        for i in range(n):
+            program = np.random.choice(program_types)
+            award = np.random.lognormal(11.5, 0.8) * 1000
+            time_pct = np.random.uniform(0.1, 1.0)
+            spend_pct = time_pct * np.random.normal(0.95, 0.1)
+            spend_pct = np.clip(spend_pct, 0, 1)
+            
+            anomaly = "Normal"
+            risk = np.random.randint(10, 40)
+            if np.random.random() < 0.08:
+                time_pct = np.random.uniform(0.5, 0.95)
+                spend_pct = np.random.uniform(0.05, 0.25)
+                anomaly = "Sleeping"
+                risk = np.random.randint(70, 95)
+            elif np.random.random() < 0.05:
+                anomaly = "Fast Burn"
+                risk = np.random.randint(50, 75)
+            
+            data.append({
+                'Grant ID': f"GR-{2025000+i}",
+                'Program Type': program,
+                'Award Amount': award,
+                'Spent Amount': award * spend_pct,
+                'Time Progress (%)': time_pct * 100,
+                'Budget Spent (%)': spend_pct * 100,
+                'Anomaly Type': anomaly,
+                'Risk Score': risk,
+                'Days Since Activity': np.random.randint(1, 150)
+            })
+        return pd.DataFrame(data)
+    
+    df_adv = generate_advanced_data(n=total_pop)
+    df_adv['Risk Category'] = pd.cut(df_adv['Risk Score'], bins=[0,30,60,85,100], labels=['Low','Medium','High','Critical'])
+    
+    tab_email, tab_pred, tab_api, tab_pdf = st.tabs(["📧 Email Automation", "🔮 Predictive Analytics", "💾 API/Database", "📑 PDF Reports"])
+    
+    with tab_email:
+        st.subheader("📧 Email Automation")
+        col1, col2 = st.columns([2, 1])
+        
+        with col1:
+            if st.button("🔄 Initialize Database"):
+                init_database()
+                st.success("Database initialized!")
+            
+            risk_th = st.slider("Risk Threshold for Alert", 0, 100, 80)
+            recipients = df_adv[df_adv['Risk Score'] >= risk_th]
+            st.info(f"📊 {len(recipients)} grants meet criteria (Risk Score ≥ {risk_th})")
+            
+            if st.button("📨 Send Simulated Email Alerts"):
+                progress = st.progress(0)
+                conn = sqlite3.connect('grants.db')
+                c = conn.cursor()
+                for i, (_, row) in enumerate(recipients.iterrows()):
+                    c.execute("INSERT INTO email_logs (grant_id, recipient, sent_at) VALUES (?, ?, ?)",
+                              (row['Grant ID'], 'officer@agency.gov', datetime.now()))
+                    progress.progress((i+1)/len(recipients))
+                    time.sleep(0.05)
+                conn.commit()
+                conn.close()
+                st.success(f"✅ {len(recipients)} emails logged to database!")
+        
+        with col2:
+            st.markdown("### 📜 Email Log")
+            try:
+                conn = sqlite3.connect('grants.db')
+                logs = pd.read_sql("SELECT * FROM email_logs ORDER BY sent_at DESC LIMIT 10", conn)
+                conn.close()
+                if not logs.empty:
+                    st.dataframe(logs)
+                else:
+                    st.info("No logs yet. Send emails first.")
+            except:
+                st.info("Database not initialized.")
+    
+    with tab_pred:
+        st.subheader("🔮 Risk Prediction (ML)")
+        
+        if st.button("🤖 Train Prediction Model"):
+            X = df_adv[['Time Progress (%)', 'Budget Spent (%)', 'Days Since Activity']].copy()
+            X['Deviation'] = X['Time Progress (%)'] - X['Budget Spent (%)']
+            y = df_adv['Risk Score'] + np.random.uniform(-5, 15, len(df_adv))
+            y = np.clip(y, 0, 100)
+            
+            X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+            model = GradientBoostingRegressor(n_estimators=100, random_state=42)
+            model.fit(X_train, y_train)
+            
+            r2 = r2_score(y_test, model.predict(X_test))
+            st.session_state['pred_model'] = model
+            st.success(f"Model trained! Test R² = {r2:.3f}")
+        
+        if 'pred_model' in st.session_state:
+            if st.button("🔮 Predict 90-Day Risk"):
+                model = st.session_state['pred_model']
+                X = df_adv[['Time Progress (%)', 'Budget Spent (%)', 'Days Since Activity']].copy()
+                X['Deviation'] = X['Time Progress (%)'] - X['Budget Spent (%)']
+                X['Days Since Activity'] += 90
+                
+                df_adv['Predicted Risk (90d)'] = model.predict(X)
+                df_adv['Trajectory'] = df_adv['Predicted Risk (90d)'] - df_adv['Risk Score']
+                
+                sample = df_adv[df_adv['Risk Score'] > 60].head(15)
+                fig = go.Figure()
+                for _, row in sample.iterrows():
+                    fig.add_trace(go.Scatter(
+                        x=[0, 90], 
+                        y=[row['Risk Score'], row['Predicted Risk (90d)']],
+                        mode='lines+markers',
+                        name=row['Grant ID']
+                    ))
+                fig.update_layout(title="Risk Trajectory (Current → 90 Days)", xaxis_title="Days", yaxis_title="Risk Score")
+                st.plotly_chart(fig, use_container_width=True)
+                
+                worsening = len(df_adv[df_adv['Trajectory'] > 10])
+                st.metric("Worsening Grants (Next 90d)", worsening, f"{worsening/len(df_adv):.1%}")
+    
+    with tab_api:
+        st.subheader("💾 API & Database")
+        
+        col1, col2 = st.columns(2)
+        with col1:
+            st.markdown("**Save Data to DB**")
+            if st.button("💾 Save Grants to SQLite"):
+                init_database()
+                conn = sqlite3.connect('grants.db')
+                db_df = df_adv[['Grant ID', 'Program Type', 'Award Amount', 'Risk Score']].copy()
+                db_df.columns = ['grant_id', 'program_type', 'award_amount', 'risk_score']
+                db_df.to_sql('grants', conn, if_exists='replace', index=False)
+                conn.close()
+                st.success("Saved to grants.db")
+        
+        with col2:
+            st.markdown("**Custom SQL Query**")
+            query = st.text_area("SQL", "SELECT * FROM grants WHERE risk_score > 70 LIMIT 5")
+            if st.button("▶️ Run Query"):
+                try:
+                    conn = sqlite3.connect('grants.db')
+                    result = pd.read_sql(query, conn)
+                    conn.close()
+                    st.dataframe(result)
+                except Exception as e:
+                    st.error(f"Error: {e}")
+        
+        st.markdown("---")
+        st.markdown("**Simulated API Endpoint**")
+        endpoint = st.selectbox("Endpoint", ["/api/grants/high_risk", "/api/grants/summary"])
+        if st.button("📡 Call API"):
+            time.sleep(0.5)
+            if endpoint == "/api/grants/high_risk":
+                high_risk = df_adv[df_adv['Risk Score'] > 80][['Grant ID', 'Risk Score']].head(5).to_dict('records')
+                st.json({"status": "success", "count": len(high_risk), "data": high_risk})
+            else:
+                st.json({"status": "success", "total_grants": len(df_adv), "avg_risk": df_adv['Risk Score'].mean()})
+    
+    with tab_pdf:
+        st.subheader("📑 PDF Report Generation")
+        
+        if not PDF_AVAILABLE:
+            st.warning("ReportLab not installed. Install with: `pip install reportlab`")
+        else:
+            if st.button("📄 Generate Executive Report PDF"):
+                buffer = BytesIO()
+                doc = SimpleDocTemplate(buffer, pagesize=letter)
+                styles = getSampleStyleSheet()
+                elements = []
+                
+                elements.append(Paragraph("Grant Risk Executive Report", styles['Title']))
+                elements.append(Spacer(1, 12))
+                elements.append(Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", styles['Normal']))
+                elements.append(Spacer(1, 12))
+                elements.append(Paragraph(f"Total Grants: {len(df_adv)}", styles['Normal']))
+                elements.append(Paragraph(f"Critical Risks: {len(df_adv[df_adv['Risk Score']>85])}", styles['Normal']))
+                elements.append(Paragraph(f"At-Risk Capital: ${df_adv[df_adv['Risk Score']>70]['Award Amount'].sum()/1e6:.1f}M", styles['Normal']))
+                
+                doc.build(elements)
+                pdf_data = buffer.getvalue()
+                b64 = base64.b64encode(pdf_data).decode()
+                href = f'<a href="data:application/pdf;base64,{b64}" download="executive_report.pdf">📥 Download PDF Report</a>'
+                st.markdown(href, unsafe_allow_html=True)
+                st.success("PDF generated!")
+        
+        st.markdown("---")
+        st.markdown("### 📊 Quick Export")
+        csv_data = df_adv.to_csv(index=False)
+        st.download_button("📥 Download Full Data (CSV)", csv_data, "grant_data.csv", "text/csv")
 
