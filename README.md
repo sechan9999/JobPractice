@@ -157,8 +157,6 @@ JobPractice/
 | Platform | Link |
 |----------|------|
 | 🌐 Portfolio | [sechan9999.github.io/JobPractice/portfolio](https://sechan9999.github.io/JobPractice/portfolio) |
-| 💼 LinkedIn | [linkedin.com/in/heekyoung-chun-2110595](https://www.linkedin.com/in/heekyoung-chun-2110595/) |
-| 📧 Email | hkchun1@yahoo.com |
 
 ---
 
